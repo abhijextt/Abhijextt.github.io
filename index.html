@@ -1,132 +1,166 @@
+
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weight Search</title>
+
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;padding:20px;
-  font-family:Arial,sans-serif;
-  background:#101827;color:white;
+* {
+    box-sizing: border-box;
 }
-.container{
-  max-width:600px;margin:35px auto;
-  padding:22px;background:#1d293b;
-  border-radius:15px;
+
+body {
+    margin: 0;
+    background: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 45px 15px;
 }
-h2{text-align:center;color:#60a5fa}
-input,button{
-  width:100%;padding:14px;margin-top:12px;
-  border:0;border-radius:8px;font-size:16px;
+
+.container {
+    max-width: 520px;
+    margin: auto;
+    background: #1e2b3f;
+    padding: 20px;
+    border-radius: 13px;
 }
-input{background:#fff;color:#111}
-button{
-  background:#2563eb;color:white;
-  font-weight:bold;cursor:pointer;
+
+h3 {
+    text-align: center;
+    color: #72aaff;
+    margin-bottom: 28px;
 }
-button:disabled{opacity:.6}
-.panel{
-  margin-top:18px;padding:14px;
-  background:#0b1220;border-radius:8px;
-  overflow-wrap:anywhere;
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    margin-bottom: 10px;
 }
-pre{
-  white-space:pre-wrap;overflow-wrap:anywhere;
-  font-size:13px;color:#a7f3d0;
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #2863ed;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
 }
-h3{color:#93c5fd}
-#status{color:#fbbf24}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+.result {
+    background: #0b1423;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+h4 {
+    color: #8ab9ef;
+}
+
+pre {
+    color: #a9e6d1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
 </style>
 </head>
+
 <body>
+
 <div class="container">
-  <h2>Weight Search</h2>
 
-  <input id="searchInput"
+<h3>Weight Search</h3>
+
+<input
     type="text"
-    placeholder="Enter number or weight (e.g. 26 KG)">
+    id="searchInput"
+    placeholder="Enter your ID"
+>
 
-  <button id="searchBtn" onclick="searchData()">SEARCH</button>
+<button id="searchBtn" onclick="searchData()">
+SEARCH
+</button>
 
-  <p id="status"></p>
+<div class="result">
+<h4>Response</h4>
+<div id="response">
+Search something to see the response.
+</div>
+</div>
 
-  <div class="panel">
-    <h3>Response</h3>
-    <div id="response">Search something to see the response.</div>
-  </div>
+<div class="result">
+<h4>JSON Response</h4>
+<pre id="jsonResponse">No data yet.</pre>
+</div>
 
-  <div class="panel">
-    <h3>JSON Response</h3>
-    <pre id="jsonResponse">No data yet.</pre>
-  </div>
 </div>
 
 <script>
-const API_URL =
-"https://xenopias-info.strangernotdifined.workers.dev/v1/api_82be9167";
 
-const API_KEY = "xnp_2e6d93926c85bd713961";
+// अपना अधिकृत API endpoint यहाँ सेट करें।
+const API_URL = "YOUR_AUTHORIZED_API_ENDPOINT";
 
-async function searchData(){
-  const query = document.getElementById("searchInput").value.trim();
-  const status = document.getElementById("status");
-  const responseBox = document.getElementById("response");
-  const jsonBox = document.getElementById("jsonResponse");
-  const button = document.getElementById("searchBtn");
+async function searchData() {
 
-  if(!query){
-    status.textContent = "Please enter a search value.";
-    return;
-  }
+    const value = document.getElementById("searchInput").value.trim();
 
-  const url = new URL(API_URL);
-  url.searchParams.set("q", query);
-  url.searchParams.set("key", API_KEY);
+    const responseBox = document.getElementById("response");
+    const jsonBox = document.getElementById("jsonResponse");
+    const btn = document.getElementById("searchBtn");
 
-  button.disabled = true;
-  status.textContent = "Searching...";
-  responseBox.textContent = "Loading...";
-  jsonBox.textContent = "Loading...";
-
-  try{
-    const result = await fetch(url.toString(), {
-      method: "GET",
-      headers: {"Accept":"application/json"}
-    });
-
-    const raw = await result.text();
-
-    let data;
-    try{
-      data = JSON.parse(raw);
-      jsonBox.textContent = JSON.stringify(data, null, 2);
-      responseBox.textContent =
-        typeof data === "string" ? data :
-        (data.message || data.result || data.response ||
-        JSON.stringify(data, null, 2));
-    }catch{
-      jsonBox.textContent = raw || "Empty response";
-      responseBox.textContent = raw || "No data found.";
+    if (!value) {
+        responseBox.textContent = "Please enter an ID.";
+        return;
     }
 
-    status.textContent = "HTTP Status: " + result.status;
-  }
-  catch(error){
-    status.textContent = "Connection Error";
-    responseBox.textContent =
-      "API से कनेक्शन नहीं हो पाया। CORS, नेटवर्क या API सर्वर की समस्या हो सकती है।";
-    jsonBox.textContent = error.message;
-  }
-  finally{
-    button.disabled = false;
-  }
+    btn.disabled = true;
+    btn.textContent = "SEARCHING...";
+    responseBox.textContent = "Please wait...";
+    jsonBox.textContent = "Loading...";
+
+    try {
+
+        const url = new URL(API_URL);
+        url.searchParams.set("q", value);
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        jsonBox.textContent = JSON.stringify(data, null, 2);
+
+        responseBox.textContent = response.ok
+            ? "Search completed successfully."
+            : "API Error: " + response.status;
+
+    } catch (error) {
+
+        responseBox.textContent = "Unable to connect to API.";
+        jsonBox.textContent = error.message;
+
+    } finally {
+
+        btn.disabled = false;
+        btn.textContent = "SEARCH";
+
+    }
 }
 
-document.getElementById("searchInput").addEventListener("keydown", e=>{
-  if(e.key === "Enter") searchData();
-});
 </script>
+
 </body>
 </html>
